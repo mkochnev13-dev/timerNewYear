@@ -8,11 +8,16 @@
 </head>
 <body>
 
+    <!-- Новогодняя гирлянда -->
+    <div class="garland" id="garland"></div>
+
+    <!-- Переключатель тем и гирлянды -->
     <div class="theme-switcher" title="Сменить цветовую гамму">
         <button class="theme-btn active" data-set-theme="midnight" style="background: linear-gradient(135deg, #1b2735, #ffd700);" aria-label="Ночное небо"></button>
         <button class="theme-btn" data-set-theme="crimson" style="background: linear-gradient(135deg, #6e1423, #ffdf73);" aria-label="Красно-золотая"></button>
         <button class="theme-btn" data-set-theme="emerald" style="background: linear-gradient(135deg, #0f382a, #64ffda);" aria-label="Изумрудная"></button>
         <button class="theme-btn" data-set-theme="aurora" style="background: linear-gradient(135deg, #2b154a, #ff7edb);" aria-label="Северное сияние"></button>
+        <button class="garland-toggle" id="garland-toggle" title="Вкл/Выкл гирлянду" aria-label="Гирлянда">💡</button>
     </div>
 
     <h1 id="title">До Нового <span id="next-year"></span> года осталось:</h1>
@@ -71,6 +76,7 @@
             <span>🍾</span> Открыть шампанское
         </button>
         <span class="shake-hint">Кликни или потряси телефон!</span>
+        <div class="champagne-counter" id="champagne-counter">Открыто бутылок: <strong id="bottle-count">0</strong> 🥂</div>
     </div>
 
     <!-- Гадание на мандаринке -->
@@ -92,7 +98,29 @@
         </button>
     </div>
     <script>
-        /* ================= 1. ЦВЕТОВЫЕ ТЕМЫ ================= */
+        /* ================= 1. ГИРЛЯНДА ================= */
+        const garlandEl = document.getElementById('garland');
+        const garlandToggle = document.getElementById('garland-toggle');
+
+        function buildGarland() {
+            garlandEl.innerHTML = '';
+            const count = Math.floor(window.innerWidth / 45);
+            for (let i = 0; i < count; i++) {
+                const bulb = document.createElement('div');
+                bulb.classList.add('bulb');
+                garlandEl.appendChild(bulb);
+            }
+        }
+
+        buildGarland();
+        window.addEventListener('resize', buildGarland);
+
+        garlandToggle.addEventListener('click', () => {
+            garlandEl.classList.toggle('off');
+            garlandToggle.classList.toggle('muted');
+        });
+
+        /* ================= 2. ЦВЕТОВЫЕ ТЕМЫ ================= */
         const themeBtns = document.querySelectorAll('.theme-btn');
         
         function applyTheme(themeName) {
@@ -114,12 +142,12 @@
         const savedTheme = localStorage.getItem('ny-theme');
         if (savedTheme) applyTheme(savedTheme);
 
-        /* ================= 2. ТАЙМЕР И ЧАСОВЫЕ ПОЯСА ================= */
+        /* ================= 3. ТАЙМЕР И ЧАСОВЫЕ ПОЯСА ================= */
         const tzSelect = document.getElementById('timezone-select');
         const titleEl = document.getElementById('title');
         const countdownEl = document.getElementById('countdown');
 
-                       function declOfNum(number, one, two, five) {
+        function declOfNum(number, one, two, five) {
             let n = Math.abs(number) % 100;
             if (n >= 5 && n <= 20) return five;
             n %= 10;
@@ -127,7 +155,6 @@
             if (n >= 2 && n <= 4) return two;
             return five;
         }
-
 
         function getTargetInfo() {
             const now = new Date();
@@ -176,15 +203,19 @@
             document.getElementById('hours-label').innerText = declOfNum(h, 'Час', 'Часа', 'Часов');
             document.getElementById('minutes-label').innerText = declOfNum(m, 'Минута', 'Минуты', 'Минут');
             document.getElementById('seconds-label').innerText = declOfNum(s, 'Секунда', 'Секунды', 'Секунд');
-
         }
 
         tzSelect.addEventListener('change', updateCountdown);
         setInterval(updateCountdown, 1000);
         updateCountdown();
 
-        /* ================= 3. ВИРТУАЛЬНОЕ ШАМПАНСКОЕ (ЗВУК) ================= */
+        /* ================= 4. ВИРТУАЛЬНОЕ ШАМПАНСКОЕ ================= */
         const champagneBtn = document.getElementById('champagne-btn');
+        const bottleCountEl = document.getElementById('bottle-count');
+        const counterBadgeEl = document.getElementById('champagne-counter');
+        let bottlesOpened = parseInt(localStorage.getItem('ny-bottles') || '0', 10);
+        bottleCountEl.innerText = bottlesOpened;
+
         let audioCtx = null;
 
         function playPopAndFizz() {
@@ -243,6 +274,12 @@
         function popChampagne() {
             playPopAndFizz();
 
+            bottlesOpened++;
+            bottleCountEl.innerText = bottlesOpened;
+            localStorage.setItem('ny-bottles', bottlesOpened);
+            counterBadgeEl.classList.add('bump');
+            setTimeout(() => counterBadgeEl.classList.remove('bump'), 200);
+
             const rect = champagneBtn.getBoundingClientRect();
             const startX = rect.left + rect.width / 2;
             const startY = rect.top;
@@ -259,7 +296,7 @@
             document.body.appendChild(cork);
             setTimeout(() => cork.remove(), 1200);
 
-            const colors = ['#ffd700', '#ffdf73', '#ffffff', '#ff7edb', '#64ffda', '#ff5252'];
+            const colors = new Array('#ffd700', '#ffdf73', '#ffffff', '#ff7edb', '#64ffda', '#ff5252');
             for (let i = 0; i < 65; i++) {
                 const conf = document.createElement('div');
                 conf.classList.add('confetti');
@@ -269,7 +306,7 @@
                 const size = Math.random() * 8 + 5;
                 conf.style.width = size + 'px';
                 conf.style.height = (Math.random() > 0.5 ? size : size * 0.5) + 'px';
-                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.backgroundColor = colors.at(Math.floor(Math.random() * colors.length));
                 if (Math.random() > 0.6) conf.style.borderRadius = '50%';
 
                 const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
@@ -300,7 +337,7 @@
             }
         });
 
-               /* ================= 4. ГАДАНИЕ НА МАНДАРИНКЕ ================= */
+        /* ================= 5. ГАДАНИЕ НА МАНДАРИНКЕ (ТОЛЬКО 31 ДЕКАБРЯ) ================= */
         const mandarinBtn = document.getElementById('mandarin-btn');
         const mandarinIcon = document.getElementById('mandarin-icon');
         const mandarinTitle = document.getElementById('mandarin-title');
@@ -322,7 +359,6 @@
 
         let peelStage = 0;
 
-        // Проверка, является ли сегодня 31 декабря в выбранном часовом поясе
         function isDecember31() {
             const now = new Date();
             const tzValue = tzSelect.value;
@@ -395,7 +431,7 @@
 
         checkMandarinAvailability();
 
-        /* ================= 5. СНЕГОПАД ================= */
+        /* ================= 6. СНЕГОПАД ================= */
         function createSnowflake() {
             const snowflake = document.createElement('div');
             snowflake.classList.add('snowflake');
