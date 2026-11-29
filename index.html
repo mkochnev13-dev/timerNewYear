@@ -300,7 +300,7 @@
             }
         });
 
-        /* ================= 4. ГАДАНИЕ НА МАНДАРИНКЕ ================= */
+               /* ================= 4. ГАДАНИЕ НА МАНДАРИНКЕ ================= */
         const mandarinBtn = document.getElementById('mandarin-btn');
         const mandarinIcon = document.getElementById('mandarin-icon');
         const mandarinTitle = document.getElementById('mandarin-title');
@@ -309,7 +309,7 @@
         const predText = document.getElementById('prediction-text');
         const closePred = document.getElementById('close-pred');
 
-        const predictions = [
+        const predictions = new Array(
             "В новом году твой кошелёк будет пухлее, чем мешок Деда Мороза! 💰",
             "Жди неожиданного путешествия туда, где тепло и пахнет морем ✈️🌊",
             "Самая смелая мечта, которую ты загадаешь под куранты, сбудется уже весной ✨",
@@ -318,11 +318,46 @@
             "Удача будет липнуть к тебе так же сильно, как запах мандаринов к рукам 🍊",
             "В новом году ты наконец-то выспишься и найдёшь время на всё, что откладывал 😴💤",
             "Тебя ждёт приятный сюрприз в самый обычный вторник — просто будь готов 🎁"
-        ];
+        );
 
         let peelStage = 0;
 
+        // Проверка, является ли сегодня 31 декабря в выбранном часовом поясе
+        function isDecember31() {
+            const now = new Date();
+            const tzValue = tzSelect.value;
+
+            if (tzValue === 'local') {
+                return now.getMonth() === 11 && now.getDate() === 31;
+            } else {
+                const offsetHours = parseFloat(tzValue);
+                const shiftedNow = new Date(now.getTime() + offsetHours * 3600 * 1000);
+                return shiftedNow.getUTCMonth() === 11 && shiftedNow.getUTCDate() === 31;
+            }
+        }
+
+        function checkMandarinAvailability() {
+            if (!isDecember31()) {
+                peelStage = 0;
+                predCard.classList.add('hidden');
+                mandarinBtn.style.opacity = '0.65';
+                mandarinIcon.innerText = '🔒';
+                mandarinTitle.innerText = 'Гадание на мандаринке';
+                mandarinSub.innerText = 'Откроется только 31 декабря';
+            } else if (peelStage === 0) {
+                mandarinBtn.style.opacity = '1';
+                mandarinIcon.innerText = '🍊';
+                mandarinTitle.innerText = 'Гадание на мандаринке';
+                mandarinSub.innerText = 'Нажми, чтобы почистить (0/3)';
+            }
+        }
+
         function handleMandarinClick() {
+            if (!isDecember31()) {
+                mandarinSub.innerText = 'Доступно только 31 декабря! 🎄';
+                return;
+            }
+
             peelStage++;
 
             if (peelStage === 1) {
@@ -339,7 +374,7 @@
                 mandarinTitle.innerText = 'Сладкая долька!';
                 mandarinSub.innerText = 'Нажми для новой мандаринки';
 
-                const randomPred = predictions[Math.floor(Math.random() * predictions.length)];
+                const randomPred = predictions.at(Math.floor(Math.random() * predictions.length));
                 predText.innerText = randomPred;
                 predCard.classList.remove('hidden');
             } else {
@@ -352,10 +387,13 @@
         }
 
         mandarinBtn.addEventListener('click', handleMandarinClick);
+        tzSelect.addEventListener('change', checkMandarinAvailability);
         closePred.addEventListener('click', (e) => {
             e.stopPropagation();
             predCard.classList.add('hidden');
         });
+
+        checkMandarinAvailability();
 
         /* ================= 5. СНЕГОПАД ================= */
         function createSnowflake() {
