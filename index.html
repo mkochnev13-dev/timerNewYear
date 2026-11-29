@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обратный отсчёт до Нового года</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="theme-switcher" title="Сменить цветовую гамму">
+        <button class="theme-btn active" data-set-theme="midnight" style="background: linear-gradient(135deg, #1b2735, #ffd700);" aria-label="Ночное небо"></button>
+        <button class="theme-btn" data-set-theme="crimson" style="background: linear-gradient(135deg, #6e1423, #ffdf73);" aria-label="Красно-золотая"></button>
+        <button class="theme-btn" data-set-theme="emerald" style="background: linear-gradient(135deg, #0f382a, #64ffda);" aria-label="Изумрудная"></button>
+        <button class="theme-btn" data-set-theme="aurora" style="background: linear-gradient(135deg, #2b154a, #ff7edb);" aria-label="Северное сияние"></button>
+    </div>
+
+    <h1 id="title">До Нового <span id="next-year"></span> года осталось:</h1>
+    <p class="subtitle">Время загадывать желания ✨</p>
+
+    <div class="tz-container">
+        <select id="timezone-select" aria-label="Выбор часового пояса">
+            <option value="local">📍 Моё местное время</option>
+            <optgroup label="Россия">
+                <option value="2">Калининград (UTC+2)</option>
+                <option value="3">Москва, Санкт-Петербург (UTC+3)</option>
+                <option value="4">Самара, Ижевск (UTC+4)</option>
+                <option value="5">Екатеринбург, Тюмень, Челябинск (UTC+5)</option>
+                <option value="6">Омск (UTC+6)</option>
+                <option value="7">Красноярск, Новосибирск (UTC+7)</option>
+                <option value="8">Иркутск (UTC+8)</option>
+                <option value="9">Якутск, Чита (UTC+9)</option>
+                <option value="10">Владивосток, Хабаровск (UTC+10)</option>
+                <option value="11">Магадан, Сахалин (UTC+11)</option>
+                <option value="12">Камчатка, Чукотка (UTC+12)</option>
+            </optgroup>
+            <optgroup label="Мир">
+                <option value="0">Лондон (UTC+0)</option>
+                <option value="1">Берлин, Париж (UTC+1)</option>
+                <option value="5">Астана, Ташкент (UTC+5)</option>
+                <option value="8">Пекин, Сингапур (UTC+8)</option>
+                <option value="9">Токио, Сеул (UTC+9)</option>
+                <option value="-5">Нью-Йорк (UTC-5)</option>
+                <option value="-8">Лос-Анджелес (UTC-8)</option>
+            </optgroup>
+        </select>
+    </div>
+
+    <div class="countdown" id="countdown">
+        <div class="time-box">
+            <span class="number" id="days">00</span>
+            <span class="label" id="days-label">Дней</span>
+        </div>
+        <div class="time-box">
+            <span class="number" id="hours">00</span>
+            <span class="label" id="hours-label">Часов</span>
+        </div>
+        <div class="time-box">
+            <span class="number" id="minutes">00</span>
+            <span class="label" id="minutes-label">Минут</span>
+        </div>
+        <div class="time-box">
+            <span class="number" id="seconds">00</span>
+            <span class="label" id="seconds-label">Секунд</span>
+        </div>
+    </div>
+
+    <!-- Виртуальное шампанское -->
+    <div class="champagne-section">
+        <button class="champagne-btn" id="champagne-btn">
+            <span>🍾</span> Открыть шампанское
+        </button>
+        <span class="shake-hint">Кликни или потряси телефон!</span>
+    </div>
+
+    <!-- Гадание на мандаринке -->
+    <div class="mandarin-widget">
+        <div class="prediction-card hidden" id="prediction-card">
+            <div class="prediction-header">
+                <span id="pred-year-title">Предсказание на 2027 год</span>
+                <button class="close-pred" id="close-pred" aria-label="Закрыть">×</button>
+            </div>
+            <p class="prediction-text" id="prediction-text"></p>
+        </div>
+
+        <button class="mandarin-btn" id="mandarin-btn">
+            <span class="mandarin-icon" id="mandarin-icon">🍊</span>
+            <div class="mandarin-status">
+                <strong id="mandarin-title">Гадание на мандаринке</strong>
+                <span id="mandarin-sub">Нажми, чтобы почистить (0/3)</span>
+            </div>
+        </button>
+    </div>
+    <script>
+        /* ================= 1. ЦВЕТОВЫЕ ТЕМЫ ================= */
+        const themeBtns = document.querySelectorAll('.theme-btn');
+        
+        function applyTheme(themeName) {
+            if (themeName === 'midnight') {
+                document.documentElement.removeAttribute('data-theme');
+            } else {
+                document.documentElement.setAttribute('data-theme', themeName);
+            }
+            themeBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.setTheme === themeName);
+            });
+            localStorage.setItem('ny-theme', themeName);
+        }
+
+        themeBtns.forEach(btn => {
+            btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme));
+        });
+
+        const savedTheme = localStorage.getItem('ny-theme');
+        if (savedTheme) applyTheme(savedTheme);
+
+        /* ================= 2. ТАЙМЕР И ЧАСОВЫЕ ПОЯСА ================= */
+        const tzSelect = document.getElementById('timezone-select');
+        const titleEl = document.getElementById('title');
+        const countdownEl = document.getElementById('countdown');
+
+        function declOfNum(number, titles) {
+            const cases =;
+            return titles[(number % 100 > 4 && number % 100 < 20) ? 2 : cases[(number % 10 < 5) ? number % 10 : 5]];
+        }
+
+        function getTargetInfo() {
+            const now = new Date();
+            const tzValue = tzSelect.value;
+            let targetYear, diff;
+
+            if (tzValue === 'local') {
+                targetYear = now.getFullYear() + 1;
+                const targetDate = new Date(targetYear, 0, 1, 0, 0, 0);
+                diff = targetDate - now;
+            } else {
+                const offsetHours = parseFloat(tzValue);
+                const shiftedNow = new Date(now.getTime() + offsetHours * 3600 * 1000);
+                targetYear = shiftedNow.getUTCFullYear() + 1;
+                const targetUtcMs = Date.UTC(targetYear, 0, 1, 0, 0, 0) - offsetHours * 3600 * 1000;
+                diff = targetUtcMs - now.getTime();
+            }
+
+            return { targetYear, diff };
+        }
+
+        function updateCountdown() {
+            const { targetYear, diff } = getTargetInfo();
+            document.getElementById('pred-year-title').innerText = `Предсказание на ${targetYear} год`;
+
+            if (diff <= 0) {
+                titleEl.innerHTML = `С Новым ${targetYear} годом! 🎄🥂`;
+                countdownEl.style.display = 'none';
+                return;
+            }
+
+            titleEl.innerHTML = `До Нового <span id="next-year">${targetYear}</span> года осталось:`;
+            countdownEl.style.display = 'flex';
+
+            const d = Math.floor(diff / 1000 / 60 / 60 / 24);
+            const h = Math.floor(diff / 1000 / 60 / 60) % 24;
+            const m = Math.floor(diff / 1000 / 60) % 60;
+            const s = Math.floor(diff / 1000) % 60;
+
+            document.getElementById('days').innerText = d < 10 ? '0' + d : d;
+            document.getElementById('hours').innerText = h < 10 ? '0' + h : h;
+            document.getElementById('minutes').innerText = m < 10 ? '0' + m : m;
+            document.getElementById('seconds').innerText = s < 10 ? '0' + s : s;
+
+            document.getElementById('days-label').innerText = declOfNum(d, ['День', 'Дня', 'Дней']);
+            document.getElementById('hours-label').innerText = declOfNum(h, ['Час', 'Часа', 'Часов']);
+            document.getElementById('minutes-label').innerText = declOfNum(m, ['Минута', 'Минуты', 'Минут']);
+            document.getElementById('seconds-label').innerText = declOfNum(s, ['Секунда', 'Секунды', 'Секунд']);
+        }
+
+        tzSelect.addEventListener('change', updateCountdown);
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        /* ================= 3. ВИРТУАЛЬНОЕ ШАМПАНСКОЕ (ЗВУК) ================= */
+        const champagneBtn = document.getElementById('champagne-btn');
+        let audioCtx = null;
+
+        function playPopAndFizz() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const now = audioCtx.currentTime;
+
+                const osc = audioCtx.createOscillator();
+                const popGain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(620, now + 0.08);
+
+                popGain.gain.setValueAtTime(0.8, now);
+                popGain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+
+                osc.connect(popGain);
+                popGain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
+
+                const bufferSize = audioCtx.sampleRate * 1.8;
+                const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = Math.random() * 2 - 1;
+                }
+
+                const whiteNoise = audioCtx.createBufferSource();
+                whiteNoise.buffer = noiseBuffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 4500;
+                filter.Q.value = 1.2;
+
+                const fizzGain = audioCtx.createGain();
+                fizzGain.gain.setValueAtTime(0.01, now + 0.08);
+                fizzGain.gain.linearRampToValueAtTime(0.25, now + 0.25);
+                fizzGain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+
+                whiteNoise.connect(filter);
+                filter.connect(fizzGain);
+                fizzGain.connect(audioCtx.destination);
+
+                whiteNoise.start(now + 0.08);
+                whiteNoise.stop(now + 1.85);
+            } catch (e) {}
+        }
+        function popChampagne() {
+            playPopAndFizz();
+
+            const rect = champagneBtn.getBoundingClientRect();
+            const startX = rect.left + rect.width / 2;
+            const startY = rect.top;
+
+            const cork = document.createElement('div');
+            cork.classList.add('cork');
+            cork.innerText = '🍾';
+            cork.style.left = startX + 'px';
+            cork.style.top = startY + 'px';
+            const tx = (Math.random() - 0.5) * 300 + 'px';
+            const ty = -(Math.random() * 250 + 250) + 'px';
+            cork.style.setProperty('--tx', tx);
+            cork.style.setProperty('--ty', ty);
+            document.body.appendChild(cork);
+            setTimeout(() => cork.remove(), 1200);
+
+            const colors = ['#ffd700', '#ffdf73', '#ffffff', '#ff7edb', '#64ffda', '#ff5252'];
+            for (let i = 0; i < 65; i++) {
+                const conf = document.createElement('div');
+                conf.classList.add('confetti');
+                conf.style.left = startX + 'px';
+                conf.style.top = startY + 'px';
+
+                const size = Math.random() * 8 + 5;
+                conf.style.width = size + 'px';
+                conf.style.height = (Math.random() > 0.5 ? size : size * 0.5) + 'px';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                if (Math.random() > 0.6) conf.style.borderRadius = '50%';
+
+                const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+                const velocity = Math.random() * 380 + 120;
+                const dx = Math.cos(angle) * velocity + 'px';
+                const dy = Math.sin(angle) * velocity + 120 + 'px';
+
+                conf.style.setProperty('--dx', dx);
+                conf.style.setProperty('--dy', dy);
+                conf.style.animationDuration = (Math.random() * 0.8 + 0.9) + 's';
+
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 1800);
+            }
+        }
+
+        champagneBtn.addEventListener('click', popChampagne);
+
+        let lastShakeTime = 0;
+        window.addEventListener('devicemotion', (event) => {
+            const acc = event.accelerationIncludingGravity;
+            if (!acc) return;
+            const totalAcc = Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z);
+            const now = Date.now();
+            if (totalAcc > 32 && now - lastShakeTime > 1500) {
+                lastShakeTime = now;
+                popChampagne();
+            }
+        });
+
+        /* ================= 4. ГАДАНИЕ НА МАНДАРИНКЕ ================= */
+        const mandarinBtn = document.getElementById('mandarin-btn');
+        const mandarinIcon = document.getElementById('mandarin-icon');
+        const mandarinTitle = document.getElementById('mandarin-title');
+        const mandarinSub = document.getElementById('mandarin-sub');
+        const predCard = document.getElementById('prediction-card');
+        const predText = document.getElementById('prediction-text');
+        const closePred = document.getElementById('close-pred');
+
+        const predictions = [
+            "В новом году твой кошелёк будет пухлее, чем мешок Деда Мороза! 💰",
+            "Жди неожиданного путешествия туда, где тепло и пахнет морем ✈️🌊",
+            "Самая смелая мечта, которую ты загадаешь под куранты, сбудется уже весной ✨",
+            "В новом году тебя ждёт мощный апгрейд в делах и минимум поводов для стресса 🚀",
+            "Готовься к крутым знакомствам — один случайный разговор изменит всё к лучшему 🤝",
+            "Удача будет липнуть к тебе так же сильно, как запах мандаринов к рукам 🍊",
+            "В новом году ты наконец-то выспишься и найдёшь время на всё, что откладывал 😴💤",
+            "Тебя ждёт приятный сюрприз в самый обычный вторник — просто будь готов 🎁"
+        ];
+
+        let peelStage = 0;
+
+        function handleMandarinClick() {
+            peelStage++;
+
+            if (peelStage === 1) {
+                predCard.classList.add('hidden');
+                mandarinIcon.innerText = '🍊';
+                mandarinTitle.innerText = 'Чистим кожуру...';
+                mandarinSub.innerText = 'Ещё пару нажатий (1/3)';
+            } else if (peelStage === 2) {
+                mandarinIcon.innerText = '✨';
+                mandarinTitle.innerText = 'Почти готово!';
+                mandarinSub.innerText = 'Пахнет праздником! (2/3)';
+            } else if (peelStage === 3) {
+                mandarinIcon.innerText = '🥳';
+                mandarinTitle.innerText = 'Сладкая долька!';
+                mandarinSub.innerText = 'Нажми для новой мандаринки';
+
+                const randomPred = predictions[Math.floor(Math.random() * predictions.length)];
+                predText.innerText = randomPred;
+                predCard.classList.remove('hidden');
+            } else {
+                peelStage = 0;
+                predCard.classList.add('hidden');
+                mandarinIcon.innerText = '🍊';
+                mandarinTitle.innerText = 'Гадание на мандаринке';
+                mandarinSub.innerText = 'Нажми, чтобы почистить (0/3)';
+            }
+        }
+
+        mandarinBtn.addEventListener('click', handleMandarinClick);
+        closePred.addEventListener('click', (e) => {
+            e.stopPropagation();
+            predCard.classList.add('hidden');
+        });
+
+        /* ================= 5. СНЕГОПАД ================= */
+        function createSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            snowflake.innerText = '❄';
+            snowflake.style.left = Math.random() * 100 + 'vw';
+            snowflake.style.animationDuration = Math.random() * 3 + 3 + 's';
+            snowflake.style.opacity = Math.random();
+            snowflake.style.fontSize = Math.random() * 15 + 10 + 'px';
+
+            document.body.appendChild(snowflake);
+
+            setTimeout(() => {
+                snowflake.remove();
+            }, 6000);
+        }
+
+        setInterval(createSnowflake, 150);
+    </script>
+</body>
+</html>
