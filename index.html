@@ -172,10 +172,11 @@
             document.getElementById('minutes').innerText = m < 10 ? '0' + m : m;
             document.getElementById('seconds').innerText = s < 10 ? '0' + s : s;
 
-            document.getElementById('days-label').innerText = declOfNum(d, ['День', 'Дня', 'Дней']);
-            document.getElementById('hours-label').innerText = declOfNum(h, ['Час', 'Часа', 'Часов']);
-            document.getElementById('minutes-label').innerText = declOfNum(m, ['Минута', 'Минуты', 'Минут']);
-            document.getElementById('seconds-label').innerText = declOfNum(s, ['Секунда', 'Секунды', 'Секунд']);
+            document.getElementById('days-label').innerText = declOfNum(d, 'День', 'Дня', 'Дней');
+            document.getElementById('hours-label').innerText = declOfNum(h, 'Час', 'Часа', 'Часов');
+            document.getElementById('minutes-label').innerText = declOfNum(m, 'Минута', 'Минуты', 'Минут');
+            document.getElementById('seconds-label').innerText = declOfNum(s, 'Секунда', 'Секунды', 'Секунд');
+
         }
 
         tzSelect.addEventListener('change', updateCountdown);
