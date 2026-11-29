@@ -1,0 +1,408 @@
+:root {
+    --bg-gradient: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%);
+    --accent-color: #ffd700;
+    --accent-glow: rgba(255, 215, 0, 0.5);
+    --card-bg: rgba(255, 255, 255, 0.08);
+    --card-border: rgba(255, 255, 255, 0.15);
+    --subtitle-color: #a0b2c6;
+    --select-bg: #1b2735;
+}
+
+/* Тема 2: Новогодняя классика */
+[data-theme="crimson"] {
+    --bg-gradient: radial-gradient(circle at bottom, #4a0e17 0%, #170306 100%);
+    --accent-color: #ffdf73;
+    --accent-glow: rgba(255, 223, 115, 0.55);
+    --card-bg: rgba(255, 215, 0, 0.07);
+    --card-border: rgba(255, 215, 0, 0.25);
+    --subtitle-color: #e0b8be;
+    --select-bg: #360910;
+}
+
+/* Тема 3: Изумрудная ёлка */
+[data-theme="emerald"] {
+    --bg-gradient: radial-gradient(circle at bottom, #0f382a 0%, #04120d 100%);
+    --accent-color: #64ffda;
+    --accent-glow: rgba(100, 255, 218, 0.45);
+    --card-bg: rgba(100, 255, 218, 0.06);
+    --card-border: rgba(100, 255, 218, 0.2);
+    --subtitle-color: #a3cbbd;
+    --select-bg: #0b291e;
+}
+
+/* Тема 4: Северное сияние */
+[data-theme="aurora"] {
+    --bg-gradient: radial-gradient(circle at bottom, #2b154a 0%, #0d061a 100%);
+    --accent-color: #ff7edb;
+    --accent-glow: rgba(255, 126, 219, 0.5);
+    --card-bg: rgba(255, 255, 255, 0.08);
+    --card-border: rgba(255, 126, 219, 0.25);
+    --subtitle-color: #c7b3e5;
+    --select-bg: #200f38;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: var(--bg-gradient);
+    color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    text-align: center;
+    padding: 20px;
+    transition: background 0.5s ease;
+}
+
+/* Переключатель тем */
+.theme-switcher {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(10px);
+    padding: 8px 12px;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    z-index: 10;
+}
+
+.theme-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-btn:hover {
+    transform: scale(1.15);
+}
+
+.theme-btn.active {
+    border-color: #ffffff;
+    transform: scale(1.2);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+}
+
+h1 {
+    font-size: clamp(1.8rem, 5vw, 3.5rem);
+    margin-bottom: 10px;
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.35);
+    letter-spacing: 1px;
+    z-index: 2;
+}
+
+.subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: var(--subtitle-color);
+    margin-bottom: 20px;
+    z-index: 2;
+    transition: color 0.3s ease;
+}
+
+.tz-container {
+    margin-bottom: 30px;
+    z-index: 2;
+}
+
+select {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    color: #ffffff;
+    padding: 10px 18px;
+    font-size: 1rem;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+select:hover, select:focus {
+    border-color: var(--accent-color);
+}
+
+select option {
+    background: var(--select-bg);
+    color: #ffffff;
+}
+
+.countdown {
+    display: flex;
+    gap: clamp(10px, 3vw, 25px);
+    flex-wrap: wrap;
+    justify-content: center;
+    z-index: 2;
+    margin-bottom: 35px;
+}
+
+.time-box {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: clamp(15px, 3vw, 30px);
+    min-width: clamp(80px, 18vw, 140px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+}
+
+.time-box:hover {
+    transform: translateY(-5px);
+}
+
+.number {
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 700;
+    color: var(--accent-color);
+    text-shadow: 0 0 15px var(--accent-glow);
+    display: block;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+.label {
+    font-size: clamp(0.8rem, 2vw, 1rem);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #e2e8f0;
+    margin-top: 8px;
+    display: block;
+}
+
+/* Кнопка шампанского */
+.champagne-section {
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.champagne-btn {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--accent-color);
+    color: #ffffff;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.3s ease, background 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.champagne-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px var(--accent-glow);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.champagne-btn:active {
+    transform: scale(0.95);
+}
+
+.shake-hint {
+    font-size: 0.8rem;
+    color: var(--subtitle-color);
+    opacity: 0.8;
+}
+
+/* Летящая пробка */
+.cork {
+    position: fixed;
+    font-size: 2.2rem;
+    pointer-events: none;
+    z-index: 20;
+    animation: flyCork 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes flyCork {
+    0% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+        opacity: 1;
+    }
+    70% {
+        opacity: 1;
+    }
+    100% {
+        transform: translate(var(--tx), var(--ty)) rotate(720deg) scale(0.6);
+        opacity: 0;
+    }
+}
+
+/* Частицы конфетти и пузырьков */
+.confetti {
+    position: fixed;
+    pointer-events: none;
+    z-index: 15;
+    border-radius: 3px;
+    animation: burst linear forwards;
+}
+
+@keyframes burst {
+    0% {
+        transform: translate(0, 0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(var(--dx), var(--dy)) rotate(540deg);
+        opacity: 0;
+    }
+}
+
+/* Виджет мандаринки в углу */
+.mandarin-widget {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.mandarin-btn {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 10px 16px;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease, border-color 0.3s ease;
+}
+
+.mandarin-btn:hover {
+    transform: translateY(-3px);
+    border-color: #ff9800;
+}
+
+.mandarin-icon {
+    font-size: 2rem;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: inline-block;
+}
+
+.mandarin-btn:active .mandarin-icon {
+    transform: scale(1.3) rotate(15deg);
+}
+
+.mandarin-status {
+    text-align: left;
+    font-size: 0.85rem;
+    line-height: 1.2;
+}
+
+.mandarin-status strong {
+    display: block;
+    color: #ffb74d;
+    font-size: 0.9rem;
+}
+
+.prediction-card {
+    background: rgba(20, 25, 35, 0.92);
+    backdrop-filter: blur(16px);
+    border: 1px solid #ffb74d;
+    border-radius: 16px;
+    padding: 16px 20px;
+    max-width: 290px;
+    text-align: left;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+}
+
+.prediction-card.hidden {
+    display: none;
+}
+
+.prediction-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #ffb74d;
+    font-weight: 700;
+}
+
+.close-pred {
+    background: none;
+    border: none;
+    color: #a0b2c6;
+    font-size: 1.2rem;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.close-pred:hover {
+    color: #fff;
+}
+
+.prediction-text {
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: #f8fafc;
+}
+
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.snowflake {
+    position: fixed;
+    top: -10px;
+    color: #fff;
+    user-select: none;
+    pointer-events: none;
+    z-index: 1;
+    animation: fall linear forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(105vh);
+    }
+}
+
+@media (max-width: 500px) {
+    .mandarin-widget {
+        bottom: 15px;
+        right: 15px;
+        left: 15px;
+        align-items: center;
+    }
+    .prediction-card {
+        max-width: 100%;
+    }
+}
