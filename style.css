@@ -404,5 +404,107 @@ select option {
     }
     .prediction-card {
         max-width: 100%;
+        /* ================= ГИРЛЯНДА СВЕРХУ ================= */
+.garland {
+    position: fixed;
+    top: -6px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    pointer-events: none;
+    z-index: 8;
+    overflow: hidden;
+    transition: opacity 0.4s ease;
+}
+
+.garland.off {
+    opacity: 0;
+}
+
+.bulb {
+    width: 12px;
+    height: 18px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    position: relative;
+    animation: glowBulb 1.6s infinite alternate ease-in-out;
+}
+
+.bulb::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 3px;
+    width: 6px;
+    height: 5px;
+    background: #222;
+    border-radius: 2px;
+}
+
+.bulb:nth-child(4n+1) {
+    background: #ff4d4d;
+    box-shadow: 0 4px 16px #ff4d4d;
+    animation-delay: 0s;
+}
+
+.bulb:nth-child(4n+2) {
+    background: #ffd700;
+    box-shadow: 0 4px 16px #ffd700;
+    animation-delay: 0.4s;
+}
+
+.bulb:nth-child(4n+3) {
+    background: #4dff88;
+    box-shadow: 0 4px 16px #4dff88;
+    animation-delay: 0.8s;
+}
+
+.bulb:nth-child(4n+4) {
+    background: #4dd2ff;
+    box-shadow: 0 4px 16px #4dd2ff;
+    animation-delay: 1.2s;
+}
+
+@keyframes glowBulb {
+    0% { opacity: 0.35; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1.08); }
+}
+
+/* Кнопка выключения гирлянды */
+.garland-toggle {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0 4px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.garland-toggle:hover {
+    transform: scale(1.15);
+}
+
+.garland-toggle.muted {
+    opacity: 0.45;
+}
+
+/* Счётчик шампанского */
+.champagne-counter {
+    font-size: 0.9rem;
+    color: var(--accent-color);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-top: 2px;
+    font-weight: 500;
+    transition: transform 0.2s ease;
+}
+
+.champagne-counter.bump {
+    transform: scale(1.15);
+}
+
     }
 }
